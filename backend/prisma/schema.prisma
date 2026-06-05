@@ -1,0 +1,39 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Player {
+  id           String      @id @default(uuid())
+  username     String      @unique
+  passwordHash String
+  createdAt    DateTime    @default(now())
+  statistics   Statistics?
+  loadout      Loadout?
+}
+
+model Statistics {
+  id                 String   @id @default(uuid())
+  playerId           String   @unique
+  player             Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  totalMatches       Int      @default(0)
+  kills              Int      @default(0)
+  deaths             Int      @default(0)
+  headshots          Int      @default(0)
+  accuracyPercentage Float    @default(0.0)
+  updatedAt          DateTime @updatedAt
+}
+
+model Loadout {
+  id                   String @id @default(uuid())
+  playerId             String @unique
+  player               Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  primaryWeaponId      String @default("phantom_m4")
+  secondaryWeaponId    String @default("storm_vector")
+  primaryAttachments   String @default("[]")
+  secondaryAttachments String @default("[]")
+}
